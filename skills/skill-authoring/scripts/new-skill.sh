@@ -4,7 +4,7 @@
 # 使い方:
 #   new-skill.sh <skill-name>
 #
-# 配備は APM が行う（commit/push 後に `apm update -g`）。
+# 配備は APM が行う（commit/push 後に `apm update -g 81ueman/skills`）。
 
 set -euo pipefail
 
@@ -21,11 +21,14 @@ if ! printf '%s' "$name" | grep -Eq '^[a-z][a-z0-9._-]*$'; then
   exit 1
 fi
 
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-repo="$(cd "$script_dir/../../.." && pwd -P)"
+repo="$HOME/ghq/github.com/81ueman/skills"
 dest="$repo/skills/$name"
 template="$repo/skills/skill-authoring/templates/skill-template.md"
 
+if [ ! -d "$repo/.git" ] && [ ! -f "$repo/.git" ]; then
+  echo "error: 管理リポジトリがありません: $repo" >&2
+  exit 1
+fi
 if [ -e "$dest" ]; then
   echo "error: 既に存在します: $dest" >&2
   exit 1
@@ -40,8 +43,4 @@ sed "s/^name: .*/name: $name/" "$template" > "$dest/SKILL.md"
 
 echo "created : $dest/SKILL.md"
 echo
-echo "次の手順:"
-echo "  1. $dest/SKILL.md を編集"
-echo "  2. $repo/README.md のスキル一覧を更新"
-echo "  3. cd $repo && git add skills/$name README.md && git commit -m \"Add $name skill\" && git push"
-echo "  4. apm update -g   # ~/.agents/skills/$name に展開"
+echo "README.md の一覧を更新し、skill-authoring の配備手順に従ってください。"
