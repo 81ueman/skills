@@ -1,6 +1,6 @@
 ---
 name: mermaid-diagrams
-description: Mermaid で図を書く/描くときに使う。CLI（mmdc / mermaid-ascii のインストールと使い方、テーマ、スケール、Markdown 抽出）と記法（flowchart・sequenceDiagram・erDiagram・classDiagram・stateDiagram・gantt ほか）をまとめる。フローチャート、シーケンス、ER/クラス/状態遷移、README/GitHub 埋め込みに特に向く。判断スキル diagram-tool-choice から Mermaid が選ばれたときにロードする。
+description: Mermaid の図や Markdown の mermaid ブロックを作成・編集し、描画を確認するときに使う。
 ---
 
 # Mermaid
@@ -8,11 +8,11 @@ description: Mermaid で図を書く/描くときに使う。CLI（mmdc / mermai
 Mermaid はテキストから図を生成する。GitHub の ```` ```mermaid ```` フェンスがそのまま描画されるため
 README/Issue/PR との相性がよい。CLI の `mmdc` で SVG/PNG/PDF に、`mermaid-ascii` で ASCII にできる。
 
-- 使い分けの判断: `diagram-tool-choice` を参照
 - **記法（文法）**: [`references/syntax.md`](references/syntax.md)
 - **コピー用の雛形と索引**: [`references/templates.md`](references/templates.md)（実体は `templates/`）
 
-> 雛形は本文に置かない。`references/templates.md` で選び、`templates/<name>.mmd` をコピーして使う。
+雛形を編集したら `mmdc -i in.mmd -o out.svg` で描画し、文字の欠け、矢印の向き、線の重なりを確認する。
+提出形式が異なるときはその形式でも確認する。
 
 ## インストール
 
@@ -25,7 +25,6 @@ GOBIN=/opt/homebrew/bin go install github.com/AlexanderGrooff/mermaid-ascii@late
 ```
 
 > `mmdc` は puppeteer 経由で Chromium を使う。初回にダウンロードが走る。
-> コンテナ等で sandbox エラーになる場合は puppeteer 設定 JSON を `-p` で渡す（`args: ["--no-sandbox"]`）。
 
 ## CLI 早見表（mmdc）
 
@@ -73,57 +72,6 @@ mermaid-ascii web --port 3001            # Web UI
 > `mermaid-ascii` の対応は限定的（flowchart/graph、sequenceDiagram など）。subgraph・スタイル・
 > 一部の shape は無視される。複雑な図は mmdc で画像化した方が確実。
 
-## ワークフロー
-
-1. [`references/templates.md`](references/templates.md) で図種を選び、`templates/<name>.mmd` をコピー
-2. 編集する
-3. **必ずレンダリングして検証**（構文エラーは mmdc が教える）
-4. 出力を選ぶ
-   - GitHub/README → ```` ```mermaid ```` フェンスにそのまま貼る
-   - 配布・固定 → mmdc で SVG/PNG を生成
-   - ターミナル → mermaid-ascii（限界あり。ASCII 重視なら d2 も検討）
-
-## 最小例（動作確認用）
-
-```mermaid
-flowchart LR
-  user([User]) --> api[API server]
-  api --> db[(Database)]
-```
-
-```sh
-mmdc -i diagram.mmd -o diagram.svg
-mmdc -i diagram.mmd -o diagram.png -b white -s 2
-```
-
-## 図種（mmdc 11.17 で描画確認済み）
-
-`flowchart` / `sequenceDiagram` / `classDiagram` / `stateDiagram-v2` / `erDiagram` /
-`gantt` / `pie` / `journey` / `gitGraph` / `mindmap` / `timeline` /
-`quadrantChart` / `requirementDiagram` / `sankey-beta` / `xychart-beta` / `block-beta`
-
-各図種の雛形は `templates/`、記法は [`references/syntax.md`](references/syntax.md) を参照。
-
-## GitHub / README への埋め込み
-
-- ```` ```mermaid ```` フェンスがそのまま描画される（画像をコミット不要）
-- タイトル・テーマは front-matter と `%%{init: ...}%%`（[`references/syntax.md`](references/syntax.md) の「共通」）
-- GitHub のテーマは読者環境依存。固定したいなら SVG/PNG をコミット
-
-## テーマ / スケール
-
-```sh
-mmdc -t forest -b transparent -s 2 -i in.mmd -o out.svg
-```
-
-## ターミナル / ASCII
-
-```sh
-mermaid-ascii -f in.mmd -x 2 -y 1 -p 0
-```
-
-目安: 4 ノード CLOS で ≒ 83×19（余白を詰めた場合）。
-
 ## 落とし穴
 
 - `mmdc` は Chromium を起動するため遅い。watch 的に使うなら呼び出し回数を抑える
@@ -131,9 +79,3 @@ mermaid-ascii -f in.mmd -x 2 -y 1 -p 0
 - 複数行は `A["1行目<br/>2行目"]`
 - `mermaid-ascii` は subgraph・スタイル・一部 shape を無視する
 - init ディレクティブは行頭 `%%{init: ...}%%`（`%%` のコメントと混同しやすい）
-
-## 参考
-
-- 公式: <https://mermaid.js.org/> / オンライン編集: <https://mermaid.live/>
-- 記法: [`references/syntax.md`](references/syntax.md)
-- 雛形: [`references/templates.md`](references/templates.md)
